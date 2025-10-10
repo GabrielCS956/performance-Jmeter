@@ -5,8 +5,6 @@
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
         <collectionProp name="Arguments.arguments"/>
       </elementProp>
-      <boolProp name="TestPlan.functional_mode">false</boolProp>
-      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
     </TestPlan>
     <hashTree>
       <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
@@ -36,17 +34,17 @@
       </HeaderManager>
       <hashTree/>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Grupo de usuários Pet Store">
-        <intProp name="ThreadGroup.num_threads">1</intProp>
-        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <intProp name="ThreadGroup.num_threads">3</intProp>
+        <intProp name="ThreadGroup.ramp_time">10</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
-          <stringProp name="LoopController.loops">1</stringProp>
+          <stringProp name="LoopController.loops">5</stringProp>
           <boolProp name="LoopController.continue_forever">false</boolProp>
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [PET]" enabled="false"/>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [PET]"/>
         <hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by status">
             <stringProp name="HTTPSampler.protocol">HTTPS</stringProp>
@@ -76,7 +74,7 @@
             </JSONPostProcessor>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Add a new pet to the store">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Add a new pet to the store" enabled="true">
             <stringProp name="HTTPSampler.path">v2/pet</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -110,7 +108,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree>
-            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor - New Pet">
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor - New Pet" enabled="true">
               <stringProp name="cacheKey">true</stringProp>
               <stringProp name="filename"></stringProp>
               <stringProp name="parameters"></stringProp>
@@ -199,7 +197,7 @@ log.info(&quot;==================================&quot;)
             </JSR223PreProcessor>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Uploads an image">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Uploads an image" enabled="true">
             <stringProp name="HTTPSampler.path">v2/pet/${petExtId}/uploadImage</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -219,7 +217,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Update an existing pet">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Update an existing pet" enabled="true">
             <stringProp name="HTTPSampler.path">v2/pet</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">PUT</stringProp>
@@ -253,7 +251,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by ID">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by ID" enabled="true">
             <stringProp name="HTTPSampler.path">v2/pet/${petExtId}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
@@ -264,7 +262,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Updates a pet in the store with form data">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Updates a pet in the store with form data" enabled="true">
             <stringProp name="HTTPSampler.path">v2/pet/${petExtId}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -290,7 +288,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree>
-            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager">
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
               <collectionProp name="HeaderManager.headers">
                 <elementProp name="" elementType="Header">
                   <stringProp name="Header.name">Content-Type</stringProp>
@@ -312,9 +310,9 @@ log.info(&quot;==================================&quot;)
           </HTTPSamplerProxy>
           <hashTree/>
         </hashTree>
-        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [STORE]" enabled="false"/>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [STORE]"/>
         <hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Returns pet inventories by status">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Returns pet inventories by status" enabled="true">
             <stringProp name="HTTPSampler.path">v2/store/inventory</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
@@ -325,7 +323,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by status">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by status" enabled="true">
             <stringProp name="HTTPSampler.protocol">HTTPS</stringProp>
             <stringProp name="HTTPSampler.path">v2/pet/findByStatus?status=avaliable,pending,sold</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -345,7 +343,7 @@ log.info(&quot;==================================&quot;)
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree>
-            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor - Id by list">
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor - Id by list" enabled="true">
               <stringProp name="JSONPostProcessor.referenceNames">petFindId</stringProp>
               <stringProp name="JSONPostProcessor.jsonPathExprs">$..id</stringProp>
               <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
@@ -353,7 +351,7 @@ log.info(&quot;==================================&quot;)
             </JSONPostProcessor>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Place an order for a pet">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Place an order for a pet" enabled="true">
             <stringProp name="HTTPSampler.path">v2/store/order</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -413,7 +411,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
             </JSONPostProcessor>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find purchase order by ID">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find purchase order by ID" enabled="true">
             <stringProp name="HTTPSampler.path">v2/store/order/${orderId}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
@@ -424,7 +422,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete purchase order by ID">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete purchase order by ID" enabled="true">
             <stringProp name="HTTPSampler.path">v2/store/order/${orderId}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">DELETE</stringProp>
@@ -436,7 +434,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
           </HTTPSamplerProxy>
           <hashTree/>
         </hashTree>
-        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [USER]"/>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [USER]" enabled="true"/>
         <hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Create user">
             <stringProp name="HTTPSampler.path">v2/user</stringProp>
@@ -449,13 +447,13 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
                 <elementProp name="" elementType="HTTPArgument">
                   <boolProp name="HTTPArgument.always_encode">false</boolProp>
                   <stringProp name="Argument.value">    {&#xd;
-        &quot;id&quot;: 0,&#xd;
-        &quot;username&quot;: &quot;{{username}}&quot;,&#xd;
-        &quot;firstName&quot;: &quot;{{firstName}}&quot;,&#xd;
-        &quot;lastName&quot;: &quot;{{lastName}}&quot;,&#xd;
-        &quot;email&quot;: &quot;{{email}}&quot;,&#xd;
-        &quot;password&quot;: &quot;{{password}}&quot;,&#xd;
-        &quot;phone&quot;: &quot;{{phone}}&quot;,&#xd;
+        &quot;id&quot;: ${generatedUserId},&#xd;
+        &quot;username&quot;: &quot;${usuario}&quot;,&#xd;
+        &quot;firstName&quot;: &quot;${nome}&quot;,&#xd;
+        &quot;lastName&quot;: &quot;${sobrenome}&quot;,&#xd;
+        &quot;email&quot;: &quot;${email}&quot;,&#xd;
+        &quot;password&quot;: &quot;${senha}&quot;,&#xd;
+        &quot;phone&quot;: &quot;${telefone}&quot;,&#xd;
         &quot;userStatus&quot;: 0&#xd;
     }</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
@@ -469,18 +467,48 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
               <stringProp name="cacheKey">true</stringProp>
-              <stringProp name="script"></stringProp>
+              <stringProp name="script">import java.util.UUID
+import java.util.Random
+
+// Cria uma instância do gerador de números aleatórios
+Random rand = new Random()
+
+// Gera um número aleatório entre 1000 e 9999 (garantindo 4 dígitos)
+int randomId = rand.nextInt(9000) + 1000
+
+// Converte o número para String para usar no corpo da requisição
+String userId = String.valueOf(randomId)
+
+def nomes = [&quot;Lucas&quot;, &quot;Mariana&quot;, &quot;João&quot;, &quot;Ana&quot;, &quot;Pedro&quot;, &quot;Camila&quot;, &quot;Rafael&quot;, &quot;Juliana&quot;, &quot;Felipe&quot;, &quot;Larissa&quot;]
+def sobrenomes = [&quot;Silva&quot;, &quot;Santos&quot;, &quot;Oliveira&quot;, &quot;Souza&quot;, &quot;Rodrigues&quot;, &quot;Ferreira&quot;, &quot;Almeida&quot;, &quot;Costa&quot;, &quot;Gomes&quot;, &quot;Martins&quot;]
+
+def random = new Random()
+def nome = nomes[random.nextInt(nomes.size())]
+def sobrenome = sobrenomes[random.nextInt(sobrenomes.size())]
+def usuario = (nome + sobrenome + random.nextInt(1000)).toLowerCase()
+def email = usuario + &quot;@exemplo.com&quot;
+def senha = UUID.randomUUID().toString().substring(0, 10)
+def telefone = &quot;55&quot; + (100000000 + random.nextInt(899999999)).toString()
+
+vars.put(&quot;nome&quot;, nome)
+vars.put(&quot;sobrenome&quot;, sobrenome)
+vars.put(&quot;usuario&quot;, usuario)
+vars.put(&quot;email&quot;, email)
+vars.put(&quot;senha&quot;, senha)
+vars.put(&quot;telefone&quot;, telefone)
+vars.put(&quot;generatedUserId&quot;, userId)
+</stringProp>
             </JSR223PreProcessor>
             <hashTree/>
             <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor">
-              <stringProp name="JSONPostProcessor.referenceNames"></stringProp>
-              <stringProp name="JSONPostProcessor.jsonPathExprs"></stringProp>
-              <stringProp name="JSONPostProcessor.match_numbers"></stringProp>
+              <stringProp name="JSONPostProcessor.referenceNames">userName</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$..message</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
             </JSONPostProcessor>
             <hashTree/>
           </hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Get user by user name">
-            <stringProp name="HTTPSampler.path">v2/user/${username}</stringProp>
+            <stringProp name="HTTPSampler.path">v2/user/${userName}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -491,7 +519,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
           </HTTPSamplerProxy>
           <hashTree/>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Updated user">
-            <stringProp name="HTTPSampler.path">v2/user/${username}</stringProp>
+            <stringProp name="HTTPSampler.path">v2/user/${userName}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">PUT</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -526,7 +554,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
             <hashTree/>
           </hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Logs user into the system">
-            <stringProp name="HTTPSampler.path">v2/user/login?username=${username}&amp;password=${password}</stringProp>
+            <stringProp name="HTTPSampler.path">v2/user/login?username=${userName}&amp;password=${senha}</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -548,7 +576,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
           </HTTPSamplerProxy>
           <hashTree/>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete user">
-            <stringProp name="HTTPSampler.path">v2/user/${username}</stringProp>
+            <stringProp name="HTTPSampler.path">v2/user/100</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">DELETE</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -568,38 +596,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
               <collectionProp name="Arguments.arguments">
                 <elementProp name="" elementType="HTTPArgument">
                   <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                  <stringProp name="Argument.value">[&#xd;
-  {&#xd;
-    &quot;id&quot;: 0,&#xd;
-    &quot;username&quot;: &quot;{{username1}}&quot;,&#xd;
-    &quot;firstName&quot;: &quot;{{firstName1}}&quot;,&#xd;
-    &quot;lastName&quot;: &quot;{{lastName1}}&quot;,&#xd;
-    &quot;email&quot;: &quot;{{email1}}&quot;,&#xd;
-    &quot;password&quot;: &quot;{{password1}}&quot;,&#xd;
-    &quot;phone&quot;: &quot;{{phone1}}&quot;,&#xd;
-    &quot;userStatus&quot;: 0&#xd;
-  },&#xd;
-  {&#xd;
-    &quot;id&quot;: 0,&#xd;
-    &quot;username&quot;: &quot;{{username2}}&quot;,&#xd;
-    &quot;firstName&quot;: &quot;{{firstName2}}&quot;,&#xd;
-    &quot;lastName&quot;: &quot;{{lastName2}}&quot;,&#xd;
-    &quot;email&quot;: &quot;{{email2}}&quot;,&#xd;
-    &quot;password&quot;: &quot;{{password2}}&quot;,&#xd;
-    &quot;phone&quot;: &quot;{{phone2}}&quot;,&#xd;
-    &quot;userStatus&quot;: 0&#xd;
-  },&#xd;
-  {&#xd;
-    &quot;id&quot;: 0,&#xd;
-    &quot;username&quot;: &quot;{{username3}}&quot;,&#xd;
-    &quot;firstName&quot;: &quot;{{firstName3}}&quot;,&#xd;
-    &quot;lastName&quot;: &quot;{{lastName3}}&quot;,&#xd;
-    &quot;email&quot;: &quot;{{email3}}&quot;,&#xd;
-    &quot;password&quot;: &quot;{{password3}}&quot;,&#xd;
-    &quot;phone&quot;: &quot;{{phone3}}&quot;,&#xd;
-    &quot;userStatus&quot;: 0&#xd;
-  }&#xd;
-]</stringProp>
+                  <stringProp name="Argument.value">${jsonUsuarios}</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
                 </elementProp>
               </collectionProp>
@@ -611,7 +608,44 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
               <stringProp name="parameters"></stringProp>
               <stringProp name="filename"></stringProp>
               <stringProp name="cacheKey">true</stringProp>
-              <stringProp name="script"></stringProp>
+              <stringProp name="script">import groovy.json.JsonBuilder
+import java.util.Random
+import java.util.UUID
+
+def nomes = [&quot;Lucas&quot;, &quot;Mariana&quot;, &quot;João&quot;, &quot;Ana&quot;, &quot;Pedro&quot;, &quot;Camila&quot;, &quot;Rafael&quot;, &quot;Juliana&quot;, &quot;Felipe&quot;, &quot;Larissa&quot;]
+def sobrenomes = [&quot;Silva&quot;, &quot;Santos&quot;, &quot;Oliveira&quot;, &quot;Souza&quot;, &quot;Rodrigues&quot;, &quot;Ferreira&quot;, &quot;Almeida&quot;, &quot;Costa&quot;, &quot;Gomes&quot;, &quot;Martins&quot;]
+
+def random = new Random()
+
+def gerarUsuario = {
+    def id = random.nextInt(9000) + 1000 // Gera ID entre 1000 e 9999
+    def nome = nomes[random.nextInt(nomes.size())]
+    def sobrenome = sobrenomes[random.nextInt(sobrenomes.size())]
+    def username = (nome + sobrenome + random.nextInt(1000)).toLowerCase()
+    def email = username + &quot;@exemplo.com&quot;
+    def password = UUID.randomUUID().toString().substring(0, 10)
+    def phone = &quot;55&quot; + (100000000 + random.nextInt(899999999)).toString()
+
+    return [
+        id: id,
+        username: username,
+        firstName: nome,
+        lastName: sobrenome,
+        email: email,
+        password: password,
+        phone: phone,
+        userStatus: 0
+    ]
+}
+
+// Gerar lista com 3 usuários
+def usuarios = (1..3).collect { gerarUsuario() }
+
+// Converter para JSON
+def json = new JsonBuilder(usuarios).toPrettyString()
+
+// Salvar em variável JMeter
+vars.put(&quot;jsonUsuarios&quot;, json)</stringProp>
             </JSR223PreProcessor>
             <hashTree/>
           </hashTree>
@@ -623,7 +657,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
         </DebugSampler>
         <hashTree/>
       </hashTree>
-      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="false">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>
@@ -661,7 +695,7 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
         <stringProp name="TestPlan.comments">Habilitar apenas para depuração</stringProp>
       </ResultCollector>
       <hashTree/>
-      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="false">
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>
@@ -698,6 +732,43 @@ vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
         <stringProp name="filename"></stringProp>
         <stringProp name="TestPlan.comments">Para análise de testes de carga</stringProp>
         <boolProp name="useGroupName">true</boolProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
       </ResultCollector>
       <hashTree/>
     </hashTree>
