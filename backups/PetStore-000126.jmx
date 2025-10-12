@@ -1,0 +1,779 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Pet Store Teste de performance">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
+        <stringProp name="HTTPSampler.domain">petstore.swagger.io</stringProp>
+        <stringProp name="HTTPSampler.protocol">HTTPS</stringProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+          <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Accept</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Content-Type</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">api_key</stringProp>
+            <stringProp name="Header.value">special-key</stringProp>
+          </elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree/>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Grupo de usuários Pet Store">
+        <intProp name="ThreadGroup.num_threads">3</intProp>
+        <intProp name="ThreadGroup.ramp_time">10</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">5</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [PET]" enabled="true"/>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by status" enabled="true">
+            <stringProp name="HTTPSampler.protocol">HTTPS</stringProp>
+            <stringProp name="HTTPSampler.path">v2/pet/findByStatus?status=avaliable,pending,sold</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="status" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                  <stringProp name="Argument.value">avaliable,pending,sold</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">status</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor - Id by list" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">petExtId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$[*].id</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
+              <stringProp name="TestPlan.comments">Busca um ID na resposta do endpoint para usá-lo em outras requisições</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Add a new pet to the store" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;id&quot;: ${petId},&#xd;
+  &quot;category&quot;: {&#xd;
+    &quot;id&quot;: ${petCategoryId},&#xd;
+    &quot;name&quot;: &quot;${petCategoryName}&quot;&#xd;
+  },&#xd;
+  &quot;name&quot;: &quot;${petName}&quot;,&#xd;
+  &quot;photoUrls&quot;: [&#xd;
+    &quot;https://example.com/photos/${part2OfName}_${part1OfName}.jpg&quot;&#xd;
+  ],&#xd;
+  &quot;tags&quot;: [&#xd;
+    {&#xd;
+      &quot;id&quot;: ${petTagId},&#xd;
+      &quot;name&quot;: &quot;${petCustomTag}&quot;&#xd;
+    }&#xd;
+  ],&#xd;
+  &quot;status&quot;: &quot;available&quot;&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor - New Pet" enabled="true">
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="script">import groovy.json.JsonOutput
+
+// Arrays com nomes, categorias e tags
+def petNames = [
+  &quot;Buddy&quot;,&quot;Luna&quot;,&quot;Max&quot;,&quot;Bella&quot;,&quot;Charlie&quot;,&quot;Daisy&quot;,&quot;Leo&quot;,&quot;Molly&quot;,&quot;Rocky&quot;,&quot;Sophie&quot;,&quot;Apollo&quot;,&quot;Cleo&quot;,&quot;Jasper&quot;,&quot;Ruby&quot;,&quot;Sam&quot;,&quot;Willow&quot;,&quot;Zoe&quot;,&quot;Oscar&quot;,&quot;Thor&quot;,&quot;Mel&quot;,&quot;Simba&quot;,&quot;Nala&quot;,&quot;Freud&quot;,&quot;Puff&quot;,&quot;Bidu&quot;,&quot;Luke&quot;,&quot;Mia&quot;,&quot;Kiko&quot;,&quot;Oliver&quot;,&quot;Rex&quot;,&quot;Amora&quot;,&quot;Sushi&quot;,&quot;Pirata&quot;,&quot;Princesa&quot;,&quot;Duque&quot;,&quot;Lady&quot;,&quot;Zeus&quot;,&quot;Athena&quot;,&quot;Cookie&quot;,&quot;Wifi&quot;,&quot;Zuzu&quot;,&quot;Tatá&quot;,&quot;Nani&quot;,&quot;Neném&quot;,&quot;Fran&quot;,&quot;Fafá&quot;,&quot;Dengo&quot;,&quot;Baby&quot;,&quot;Zizi&quot;,&quot;Buba&quot;,&quot;Bica&quot;,&quot;Bibi&quot;,&quot;Bebê&quot;,&quot;Cuca&quot;,&quot;Didi&quot;,&quot;Dedé&quot;,&quot;Fabi&quot;,&quot;Fifi&quot;,&quot;Fofi&quot;,&quot;Gui&quot;,&quot;Ju&quot;,&quot;Juju&quot;,&quot;Kimba&quot;,&quot;Kiki&quot;,&quot;Kira&quot;,&quot;Kaki&quot;,&quot;Kuki&quot;,&quot;Luka&quot;,&quot;Lula&quot;,&quot;Lu&quot;,&quot;Mamona&quot;,&quot;Mancha&quot;,&quot;Mimi&quot;,&quot;Nani&quot;,&quot;Nuca&quot;,&quot;Pinta&quot;,&quot;Pipa&quot;,&quot;Pupi&quot;,&quot;Pita&quot;,&quot;Sapeca&quot;,&quot;Titi&quot;,&quot;Vavá&quot;,&quot;Lupi&quot;,&quot;Juca&quot;,&quot;Pepe&quot;,&quot;Joca&quot;,&quot;Balu&quot;,&quot;Cadu&quot;,&quot;Guga&quot;,&quot;Tutti&quot;,&quot;Caca&quot;,&quot;Ti&quot;,&quot;Auau&quot;,&quot;Xodó&quot;,&quot;Duda&quot;,&quot;Jojo&quot;,&quot;Indy&quot;,&quot;Jackie&quot;,&quot;Jim&quot;,&quot;Joy&quot;,&quot;Kim&quot;,&quot;Kora&quot;,&quot;Kali&quot;,&quot;Kia&quot;,&quot;Leslie&quot;,&quot;Misha&quot;,&quot;Maya&quot;,&quot;Noah&quot;,&quot;Randy&quot;,&quot;Sugar&quot;,&quot;Sweet&quot;,&quot;Angel&quot;,&quot;Funny&quot;,&quot;Harley&quot;,&quot;Theo&quot;,&quot;Max&quot;,&quot;Snow&quot;,&quot;Tony&quot;,&quot;Jack&quot;,&quot;Zac&quot;,&quot;Willy&quot;,&quot;Doki&quot;,&quot;Fox&quot;,&quot;Louis&quot;,&quot;Blue&quot;,&quot;Nicky&quot;,&quot;Holly&quot;,&quot;Izzy&quot;,&quot;Jake&quot;,&quot;Koda&quot;,&quot;Lee&quot;,&quot;Murphy&quot;,&quot;Liam&quot;,&quot;Sammy&quot;,&quot;Simon&quot;,&quot;Willow&quot;,&quot;Yang&quot;,&quot;Alex&quot;,&quot;Taylor&quot;,&quot;Charlie&quot;,&quot;Quinn&quot;,&quot;Alexis&quot;,&quot;Cameron&quot;,&quot;Jules&quot;
+]
+
+def animalCategories = [
+  &quot;Cachorro Golden Retriever&quot;,&quot;Cachorro Labrador Retriever&quot;,&quot;Cachorro Pastor Alemão&quot;,&quot;Cachorro Shih Tzu&quot;,&quot;Cachorro Yorkshire Terrier&quot;,&quot;Cachorro Poodle&quot;,&quot;Cachorro Pug&quot;,&quot;Cachorro Bulldog Francês&quot;,&quot;Cachorro Border Collie&quot;,&quot;Cachorro Husky Siberiano&quot;,&quot;Gato Persa&quot;,&quot;Gato Siamês&quot;,&quot;Gato Maine Coon&quot;,&quot;Gato Ragdoll&quot;,&quot;Gato Sphynx&quot;,&quot;Gato Angorá&quot;,&quot;Gato Bengal&quot;,&quot;Gato British Shorthair&quot;,&quot;Peixe Betta&quot;,&quot;Peixe Kinguio&quot;,&quot;Peixe Neon Tetra&quot;,&quot;Peixe Guppy&quot;,&quot;Peixe Acará-Bandeira&quot;,&quot;Coelho Mini Lop&quot;,&quot;Coelho Holland Lop&quot;,&quot;Coelho Cabeça de Leão&quot;,&quot;Coelho Gigante de Flandres&quot;,&quot;Coelho Rex&quot;,&quot;Hamster Sírio&quot;,&quot;Hamster Anão Russo&quot;,&quot;Hamster Roborovski&quot;,&quot;Hamster Chinês&quot;,&quot;Pássaro Periquito&quot;,&quot;Pássaro Canário&quot;,&quot;Pássaro Calopsita&quot;,&quot;Pássaro Agapornis&quot;,&quot;Pássaro Diamante Mandarim&quot;,&quot;Cachorro Boxer&quot;,&quot;Cachorro Dachshund&quot;,&quot;Cachorro Chihuahua&quot;,&quot;Cachorro Rottweiler&quot;,&quot;Cachorro Doberman Pinscher&quot;,&quot;Cachorro Beagle&quot;,&quot;Cachorro Buldogue Inglês&quot;,&quot;Cachorro Boston Terrier&quot;,&quot;Cachorro Basset Hound&quot;,&quot;Cachorro São Bernardo&quot;,&quot;Gato Abissínio&quot;,&quot;Gato American Shorthair&quot;,&quot;Gato Oriental Shorthair&quot;,&quot;Gato Siberiano&quot;,&quot;Gato Azul Russo&quot;,&quot;Gato Somali&quot;,&quot;Gato Birmanês&quot;,&quot;Gato Devon Rex&quot;,&quot;Peixe Molly&quot;,&quot;Peixe Espada&quot;,&quot;Peixe Platy&quot;,&quot;Peixe Corydora&quot;,&quot;Peixe Oscar&quot;,&quot;Peixe Cascudo&quot;,&quot;Coelho Angorá&quot;,&quot;Coelho Hotot&quot;,&quot;Coelho Californiano&quot;,&quot;Coelho Mini Rex&quot;,&quot;Porquinho-da-Índia Abissínio&quot;,&quot;Porquinho-da-Índia Americano&quot;,&quot;Porquinho-da-Índia Peruano&quot;,&quot;Pássaro Cacatua&quot;,&quot;Pássaro Papagaio&quot;,&quot;Pássaro Mainá&quot;,&quot;Pássaro Zebra Finch&quot;,&quot;Pássaro Coleiro&quot;
+]
+
+def customTags = [
+  &quot;Vacinado&quot;,&quot;Adotado&quot;,&quot;Brincalhão&quot;,&quot;Calmo&quot;,&quot;Treinado&quot;,&quot;Dócil&quot;,&quot;Pelagem Longa&quot;,&quot;Filhote&quot;,&quot;Adulto&quot;,&quot;Castrado&quot;,&quot;Doméstico&quot;,&quot;Exótico&quot;,&quot;De Grande Porte&quot;,&quot;De Pequeno Porte&quot;,&quot;Obediente&quot;,&quot;Independente&quot;,&quot;Protetor&quot;,&quot;Energético&quot;,&quot;Preguiçoso&quot;,&quot;Fofo&quot;,&quot;Barulhento&quot;,&quot;Silencioso&quot;,&quot;Curioso&quot;,&quot;Sociável&quot;,&quot;Antissocial&quot;,&quot;Destruidor&quot;,&quot;Comilão&quot;,&quot;Inteligente&quot;,&quot;Leal&quot;,&quot;Corajoso&quot;,&quot;Tímido&quot;,&quot;Agitável&quot;,&quot;Apegado&quot;,&quot;Brando&quot;,&quot;Teimoso&quot;,&quot;Engraçado&quot;,&quot;Cheiroso&quot;,&quot;Esperto&quot;,&quot;Limpo&quot;,&quot;Bagunceiro&quot;,&quot;Carente&quot;,&quot;Ativo&quot;,&quot;Pelo Curto&quot;,&quot;Pelo Médio&quot;,&quot;Olhos Azuis&quot;,&quot;Olhos Verdes&quot;,&quot;Orelhas Pontudas&quot;,&quot;Orelhas Caídas&quot;,&quot;Cauda Longa&quot;,&quot;Cauda Curta&quot;,&quot;Pescoço Longo&quot;,&quot;Patas Curtas&quot;,&quot;Amigável com crianças&quot;,&quot;Amigável com outros pets&quot;,&quot;Gosta de água&quot;,&quot;Não gosta de água&quot;,&quot;Treinável&quot;,&quot;Requer cuidados especiais&quot;,&quot;Vocal&quot;,&quot;Saltador&quot;,&quot;Escavador&quot;,&quot;Nadador&quot;,&quot;Terrestre&quot;,&quot;Arbóreo&quot;,&quot;Noturno&quot;,&quot;Diurno&quot;,&quot;Mestiço&quot;,&quot;Puro-sangue&quot;,&quot;Resgatado&quot;,&quot;Alergênico&quot;,&quot;Hipoalergênico&quot;,&quot;Grande apetite&quot;,&quot;Pequeno apetite&quot;,&quot;Gosta de colo&quot;,&quot;Gosta de passear&quot;
+]
+
+// Funções auxiliares
+def getRandomItem(list) {
+    return list[new Random().nextInt(list.size())]
+}
+def generateFourDigitId() {
+    return 1000 + new Random().nextInt(9000)
+}
+
+// Gera nomes diferentes
+def part1OfName = getRandomItem(petNames)
+def part2OfName = getRandomItem(petNames)
+while (part2OfName == part1OfName) {
+    part2OfName = getRandomItem(petNames)
+}
+def randomPetName = &quot;${part1OfName} ${part2OfName}&quot;
+
+// Categoria e tag
+def randomCategoryName = getRandomItem(animalCategories)
+def randomCustomTag = getRandomItem(customTags)
+
+// IDs
+def petId = generateFourDigitId()
+def categoryId = generateFourDigitId()
+def tagId = generateFourDigitId()
+def customTagId = generateFourDigitId()
+
+// Monta JSON no formato da Petstore
+def body = [
+    id       : petId,
+    category : [ id: categoryId, name: randomCategoryName ],
+    name     : randomPetName,
+    photoUrls: [&quot;https://example.com/pets/${petId}.jpg&quot;],
+    tags     : [
+        [ id: tagId, name: &quot;Tag Padrão&quot; ],
+        [ id: customTagId, name: randomCustomTag ]
+    ],
+    status   : &quot;available&quot;
+]
+
+// Converte para string JSON formatada
+def requestBody = JsonOutput.toJson(body)
+
+// Define variáveis no JMeter
+vars.put(&quot;part1OfName&quot;, part1OfName)
+vars.put(&quot;part2OfName&quot;, part2OfName)
+vars.put(&quot;petName&quot;, randomPetName)
+vars.put(&quot;petCategoryName&quot;, randomCategoryName)
+vars.put(&quot;petId&quot;, petId.toString())
+vars.put(&quot;petCategoryId&quot;, categoryId.toString())
+vars.put(&quot;petTagId&quot;, tagId.toString())
+vars.put(&quot;petCustomTag&quot;, randomCustomTag)
+vars.put(&quot;petCustomTagId&quot;, customTagId.toString())
+vars.put(&quot;requestBody&quot;, requestBody)
+
+// Opcional: JSON indentado para debug
+def prettyJson = JsonOutput.prettyPrint(requestBody)
+
+// Salva no JMeter
+vars.put(&quot;requestBody&quot;, requestBody)
+
+// Loga no jmeter.log
+log.info(&quot;==== JSON GERADO PARA REQUEST ====&quot;)
+log.info(prettyJson)
+log.info(&quot;==================================&quot;)
+</stringProp>
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="TestPlan.comments">Gera dados dinâmicos para a criação de um pet</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Uploads an image" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet/${petExtId}/uploadImage</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+              <collectionProp name="HTTPFileArgs.files">
+                <elementProp name="C:\Users\gabri\Downloads\PetImage.png" elementType="HTTPFileArg">
+                  <stringProp name="File.mimetype">application/octet-stream</stringProp>
+                  <stringProp name="File.path">C:\Users\gabri\Downloads\PetImage.png</stringProp>
+                  <stringProp name="File.paramname">file</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Update an existing pet" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">PUT</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;id&quot;: ${petExtId},&#xd;
+  &quot;category&quot;: {&#xd;
+    &quot;id&quot;: ${petCategoryId},&#xd;
+    &quot;name&quot;: &quot;${petCategoryName}&quot;&#xd;
+  },&#xd;
+  &quot;name&quot;: &quot;${petName}&quot;,&#xd;
+  &quot;photoUrls&quot;: [&#xd;
+    &quot;https://example.com/photos/${part2OfName}_${part1OfName}.jpg&quot;&#xd;
+  ],&#xd;
+  &quot;tags&quot;: [&#xd;
+    {&#xd;
+      &quot;id&quot;: ${petTagId},&#xd;
+      &quot;name&quot;: &quot;${petCustomTag}&quot;&#xd;
+    }&#xd;
+  ],&#xd;
+  &quot;status&quot;: &quot;available&quot;&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by ID" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet/${petExtId}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Updates a pet in the store with form data" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet/${petExtId}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="name" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                  <stringProp name="Argument.value">${petName}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">name</stringProp>
+                </elementProp>
+                <elementProp name="status" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                  <stringProp name="Argument.value">sold</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">status</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Content-Type</stringProp>
+                  <stringProp name="Header.value">application/x-www-form-urlencoded</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete a pet" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/pet/${petExtId}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">DELETE</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [STORE]" enabled="true"/>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Returns pet inventories by status" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/store/inventory</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find pet by status" enabled="true">
+            <stringProp name="HTTPSampler.protocol">HTTPS</stringProp>
+            <stringProp name="HTTPSampler.path">v2/pet/findByStatus?status=avaliable,pending,sold</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="status" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                  <stringProp name="Argument.value">avaliable,pending,sold</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">status</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor - Id by list" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">petFindId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$..id</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
+              <stringProp name="TestPlan.comments">Busca um ID na resposta do endpoint para usá-lo em outras requisições</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Place an order for a pet" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/store/order</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;id&quot;: ${generatedOrderId},&#xd;
+  &quot;petId&quot;: ${petFindId},&#xd;
+  &quot;quantity&quot;: 2,&#xd;
+  &quot;shipDate&quot;: &quot;${currentShipDate}&quot;,&#xd;
+  &quot;status&quot;: &quot;placed&quot;,&#xd;
+  &quot;complete&quot;: true&#xd;
+}&#xd;
+&#xd;
+</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor - New order" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import java.util.Random
+import java.time.Instant
+
+// Cria uma instância do gerador de números aleatórios
+Random rand = new Random()
+
+// Gera um número aleatório entre 1000 e 9999 (garantindo 4 dígitos)
+int randomId = rand.nextInt(9000) + 1000
+
+// Converte o número para String para usar no corpo da requisição
+String orderId = String.valueOf(randomId)
+
+// Armazena o valor em uma variável do JMeter chamada &quot;generatedOrderId&quot;
+vars.put(&quot;generatedOrderId&quot;, orderId)
+
+
+String currentDate = Instant.now().toString()
+
+// Armazena a data em uma variável do JMeter chamada &quot;currentShipDate&quot;
+vars.put(&quot;currentShipDate&quot;, currentDate)</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor - Id by order list" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">orderId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$..id</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Find purchase order by ID" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/store/order/${orderId}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete purchase order by ID" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/store/order/${orderId}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">DELETE</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Controller [USER]" enabled="true"/>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Create user" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">    {&#xd;
+        &quot;id&quot;: ${generatedUserId},&#xd;
+        &quot;username&quot;: &quot;${usuario}&quot;,&#xd;
+        &quot;firstName&quot;: &quot;${nome}&quot;,&#xd;
+        &quot;lastName&quot;: &quot;${sobrenome}&quot;,&#xd;
+        &quot;email&quot;: &quot;${email}&quot;,&#xd;
+        &quot;password&quot;: &quot;${senha}&quot;,&#xd;
+        &quot;phone&quot;: &quot;${telefone}&quot;,&#xd;
+        &quot;userStatus&quot;: 0&#xd;
+    }</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import java.util.UUID
+import java.util.Random
+
+// Cria uma instância do gerador de números aleatórios
+Random rand = new Random()
+
+// Gera um número aleatório entre 1000 e 9999 (garantindo 4 dígitos)
+int randomId = rand.nextInt(9000) + 1000
+
+// Converte o número para String para usar no corpo da requisição
+String userId = String.valueOf(randomId)
+
+def nomes = [&quot;Lucas&quot;, &quot;Mariana&quot;, &quot;João&quot;, &quot;Ana&quot;, &quot;Pedro&quot;, &quot;Camila&quot;, &quot;Rafael&quot;, &quot;Juliana&quot;, &quot;Felipe&quot;, &quot;Larissa&quot;]
+def sobrenomes = [&quot;Silva&quot;, &quot;Santos&quot;, &quot;Oliveira&quot;, &quot;Souza&quot;, &quot;Rodrigues&quot;, &quot;Ferreira&quot;, &quot;Almeida&quot;, &quot;Costa&quot;, &quot;Gomes&quot;, &quot;Martins&quot;]
+
+def random = new Random()
+def nome = nomes[random.nextInt(nomes.size())]
+def sobrenome = sobrenomes[random.nextInt(sobrenomes.size())]
+def usuario = (nome + sobrenome + random.nextInt(1000)).toLowerCase()
+def email = usuario + &quot;@exemplo.com&quot;
+def senha = UUID.randomUUID().toString().substring(0, 10)
+def telefone = &quot;55&quot; + (100000000 + random.nextInt(899999999)).toString()
+
+vars.put(&quot;nome&quot;, nome)
+vars.put(&quot;sobrenome&quot;, sobrenome)
+vars.put(&quot;usuario&quot;, usuario)
+vars.put(&quot;email&quot;, email)
+vars.put(&quot;senha&quot;, senha)
+vars.put(&quot;telefone&quot;, telefone)
+vars.put(&quot;generatedUserId&quot;, userId)
+</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">userName</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$..message</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">0</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Get user by user name" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/${userName}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Updated user" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/${userName}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">PUT</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+    &quot;id&quot;: 0,&#xd;
+    &quot;username&quot;: &quot;{{username}}&quot;,&#xd;
+    &quot;firstName&quot;: &quot;{{firstName}}&quot;,&#xd;
+    &quot;lastName&quot;: &quot;{{lastName}}&quot;,&#xd;
+    &quot;email&quot;: &quot;{{email}}&quot;,&#xd;
+    &quot;password&quot;: &quot;{{password}}&quot;,&#xd;
+    &quot;phone&quot;: &quot;{{phone}}&quot;,&#xd;
+    &quot;userStatus&quot;: 1&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script"></stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Logs user into the system" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/login?username=${userName}&amp;password=${senha}</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Logs out current logged in user session" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/logout</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Delete user" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/100</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">DELETE</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Create list of users with given input array" enabled="true">
+            <stringProp name="HTTPSampler.path">v2/user/createWithList</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">${jsonUsuarios}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import groovy.json.JsonBuilder
+import java.util.Random
+import java.util.UUID
+
+def nomes = [&quot;Lucas&quot;, &quot;Mariana&quot;, &quot;João&quot;, &quot;Ana&quot;, &quot;Pedro&quot;, &quot;Camila&quot;, &quot;Rafael&quot;, &quot;Juliana&quot;, &quot;Felipe&quot;, &quot;Larissa&quot;]
+def sobrenomes = [&quot;Silva&quot;, &quot;Santos&quot;, &quot;Oliveira&quot;, &quot;Souza&quot;, &quot;Rodrigues&quot;, &quot;Ferreira&quot;, &quot;Almeida&quot;, &quot;Costa&quot;, &quot;Gomes&quot;, &quot;Martins&quot;]
+
+def random = new Random()
+
+def gerarUsuario = {
+    def id = random.nextInt(9000) + 1000 // Gera ID entre 1000 e 9999
+    def nome = nomes[random.nextInt(nomes.size())]
+    def sobrenome = sobrenomes[random.nextInt(sobrenomes.size())]
+    def username = (nome + sobrenome + random.nextInt(1000)).toLowerCase()
+    def email = username + &quot;@exemplo.com&quot;
+    def password = UUID.randomUUID().toString().substring(0, 10)
+    def phone = &quot;55&quot; + (100000000 + random.nextInt(899999999)).toString()
+
+    return [
+        id: id,
+        username: username,
+        firstName: nome,
+        lastName: sobrenome,
+        email: email,
+        password: password,
+        phone: phone,
+        userStatus: 0
+    ]
+}
+
+// Gerar lista com 3 usuários
+def usuarios = (1..3).collect { gerarUsuario() }
+
+// Converter para JSON
+def json = new JsonBuilder(usuarios).toPrettyString()
+
+// Salvar em variável JMeter
+vars.put(&quot;jsonUsuarios&quot;, json)</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+        </hashTree>
+        <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="-----Debug Sampler-----">
+          <boolProp name="displayJMeterProperties">false</boolProp>
+          <boolProp name="displayJMeterVariables">true</boolProp>
+          <boolProp name="displaySystemProperties">false</boolProp>
+        </DebugSampler>
+        <hashTree/>
+      </hashTree>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="false">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+        <stringProp name="TestPlan.comments">Habilitar apenas para depuração</stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+        <stringProp name="TestPlan.comments">Para análise de testes de carga</stringProp>
+        <boolProp name="useGroupName">true</boolProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+        <boolProp name="useGroupName">true</boolProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
